@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Intelligence Node</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-mesh: linear-gradient(-45deg, #020617, #1e1b4b, #312e81, #1e1b4b);
+            --panel-bg: rgba(15, 23, 42, 0.9);
+            --accent: #38bdf8;
+        }
+
+        .light-theme {
+            --bg-mesh: linear-gradient(-45deg, #f8fafc, #e2e8f0, #f1f5f9, #cbd5e1);
+            --panel-bg: rgba(255, 255, 255, 0.9);
+            --accent: #0284c7;
+        }
+
+        body {
+            background: var(--bg-mesh);
+            background-size: 400% 400%;
+            animation: flow 15s ease infinite;
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .glass { background: var(--panel-bg); backdrop-filter: blur(25px); border-right: 1px solid rgba(255,255,255,0.05); }
+        
+        .code-container {
+            background: #000;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .code-header {
+            padding: 8px 16px;
+            background: #111;
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 12px 12px 0 0;
+        }
+
+        pre { padding: 1rem; overflow-x: auto; color: #7dd3fc; font-family: 'Fira Code', monospace; font-size: 0.85rem; }
+
+        .input-area {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .gemini-text {
+            background: linear-gradient(90deg, #60a5fa, #c084fc, #fb7185);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .msg-pop { animation: msgPop 0.25s ease-out; }
+        @keyframes msgPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex">
+
+    <aside id="sidebar" class="w-80 glass flex flex-col transition-all duration-300 md:translate-x-0 -translate-x-full absolute md:relative z-50 h-full">
+        <div class="p-6">
+            <button id="newBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all active:scale-95">New Session</button>
+            <input type="text" id="search" placeholder="Search archive..." class="w-full mt-4 bg-black/20 text-white border border-white/5 rounded-lg px-4 py-2 text-sm outline-none focus:border-blue-500">
+        </div>
+        <div id="history" class="flex-1 overflow-y-auto px-4 space-y-1 hide-scrollbar"></div>
+        <div class="p-4 border-t border-white/5">
+            <button id="setBtn" class="w-full text-left text-sm opacity-50 hover:opacity-100 p-2">System Configuration</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0">
+        <header class="h-14 flex items-center justify-between px-6">
+            <button id="menuBtn" class="md:hidden opacity-50"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+            <span class="text-[10px] tracking-[4px] uppercase opacity-30 font-bold">Universal Intelligence Node</span>
+            <div id="themeBtn" class="cursor-pointer opacity-50 hover:opacity-100">🌓</div>
+        </header>
+
+        <div id="chatBox" class="flex-1 overflow-y-auto px-4 md:px-12 py-6">
+            <div id="welcome" class="h-full flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mb-6 shadow-2xl animate-pulse"></div>
+                <h1 class="text-4xl md:text-5xl mb-2 gemini-text">Hello User, How are you?</h1>
+                <p class="text-slate-500 text-sm tracking-wide uppercase">All-Purpose Neural Interface Active</p>
+            </div>
+        </div>
+
+        <div class="p-4 md:p-8">
+            <div class="max-w-4xl mx-auto input-area p-2 flex flex-col">
+                <textarea id="userInput" rows="1" class="w-full bg-transparent p-3 outline-none text-white resize-none text-lg" placeholder="Enter command or query..."></textarea>
+                <div class="flex justify-between items-center p-2">
+                    <button class="opacity-30 hover:opacity-100" onclick="document.getElementById('f').click()">📎</button>
+                    <input type="file" id="f" class="hidden" multiple>
+                    <button id="sendBtn" class="bg-white text-black font-bold px-6 py-2 rounded-xl hover:bg-blue-500 hover:text-white transition-all">Execute</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal" class="fixed inset-0 bg-black/90 z-[60] hidden flex items-center justify-center backdrop-blur-md">
+        <div class="bg-slate-900 p-8 rounded-3xl w-80 border border-white/10">
+            <h3 class="text-white font-bold mb-4">Core Settings</h3>
+            <input type="password" id="apiKey" placeholder="API Key" class="w-full bg-black p-3 rounded-lg mb-4 text-white outline-none border border-white/5 focus:border-blue-500">
+            <input type="text" id="model" placeholder="Model ID" class="w-full bg-black p-3 rounded-lg mb-6 text-white outline-none border border-white/5">
+            <div class="flex justify-end gap-4">
+                <button id="close" class="text-white opacity-40">Cancel</button>
+                <button id="save" class="bg-blue-600 text-white px-6 py-2 rounded-lg">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const store = {
+            key: localStorage.getItem('u_key') || '',
+            model: localStorage.getItem('u_model') || 'google/gemini-2.0-flash',
+            history: JSON.parse(localStorage.getItem('u_history')) || [],
+            activeId: null
+        };
+
+        const dom = {
+            box: document.getElementById('chatBox'),
+            input: document.getElementById('userInput'),
+            send: document.getElementById('sendBtn'),
+            list: document.getElementById('history'),
+            welcome: document.getElementById('welcome'),
+            search: document.getElementById('search')
+        };
+
+        function init() {
+            renderList();
+            if(store.history.length) select(store.history[0].id);
+
+            dom.input.oninput = function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; };
+            document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('setBtn').onclick = () => { document.getElementById('apiKey').value = store.key; document.getElementById('modal').classList.remove('hidden'); };
+            document.getElementById('close').onclick = () => document.getElementById('modal').classList.add('hidden');
+            document.getElementById('save').onclick = () => { store.key = document.getElementById('apiKey').value; store.model = document.getElementById('model').value; localStorage.setItem('u_key', store.key); localStorage.setItem('u_model', store.model); document.getElementById('modal').classList.add('hidden'); };
+            document.getElementById('newBtn').onclick = create;
+            dom.send.onclick = handle;
+            dom.search.oninput = (e) => renderList(e.target.value);
+        }
+
+        function create() {
+            store.activeId = Date.now();
+            store.history.unshift({id: store.activeId, title: 'New Command', msgs: []});
+            renderList(); renderMsgs();
+        }
+
+        function select(id) {
+            store.activeId = id;
+            renderList(); renderMsgs();
+        }
+
+        function renderList(q = '') {
+            dom.list.innerHTML = '';
+            store.history.filter(h => h.title.toLowerCase().includes(q.toLowerCase())).forEach(h => {
+                const div = document.createElement('div');
+                div.className = `p-3 rounded-lg text-sm cursor-pointer truncate ${h.id === store.activeId ? 'bg-blue-600/20 text-blue-400 font-bold' : 'text-slate-400 hover:bg-white/5'}`;
+                div.innerText = h.title;
+                div.onclick = () => select(h.id);
+                dom.list.appendChild(div);
+            });
+        }
+
+        function format(t) {
+            return t.replace(/```([\s\S]*?)```/g, (m, c) => {
+                const id = 'id' + Math.random().toString(36).substr(2, 5);
+                return `<div class="code-container"><div class="code-header"><span class="text-[10px] text-slate-500 uppercase font-bold">Terminal Output</span><button class="text-[10px] bg-white/5 px-2 py-1 rounded hover:bg-white/10" onclick="navigator.clipboard.writeText(document.getElementById('${id}').innerText)">Copy</button></div><pre id="${id}"><code>${c.trim()}</code></pre></div>`;
+            }).replace(/\n/g, '<br>');
+        }
+
+        function renderMsgs() {
+            dom.box.innerHTML = '';
+            const active = store.history.find(h => h.id === store.activeId);
+            if(!active || !active.msgs.length) { dom.welcome.style.display = 'flex'; return; }
+            dom.welcome.style.display = 'none';
+
+            active.msgs.forEach(m => {
+                const wrap = document.createElement('div');
+                wrap.className = `mb-8 msg-pop ${m.role === 'user' ? 'flex flex-col items-end' : 'max-w-4xl mx-auto'}`;
+                if(m.role === 'user') {
+                    wrap.innerHTML = `<div class="bg-blue-600 text-white px-5 py-2 rounded-2xl text-sm shadow-xl inline-block">${m.content}</div>`;
+                } else {
+                    wrap.innerHTML = `<div class="flex gap-4"><div class="w-8 h-8 rounded-lg bg-white/10 shrink-0"></div><div class="text-slate-300 text-sm leading-relaxed">${format(m.content)}</div></div>`;
+                }
+                dom.box.appendChild(wrap);
+            });
+            dom.box.scrollTop = dom.box.scrollHeight;
+        }
+
+        async function handle() {
+            const val = dom.input.value.trim();
+            if(!val || !store.key) return;
+            if(!store.activeId) create();
+            
+            const chat = store.history.find(h => h.id === store.activeId);
+            if(!chat.msgs.length) chat.title = val.substring(0, 30);
+            chat.msgs.push({role: 'user', content: val});
+            dom.input.value = '';
+            renderMsgs();
+
+            try {
+                const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${store.key}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: store.model,
+                        messages: [{role: "system", content: "You are a universal technical intelligence. Provide master-level solutions for hardware, firmware, coding, and general logic."}, ...chat.msgs]
+                    })
+                });
+                const d = await res.json();
+                chat.msgs.push({role: 'assistant', content: d.choices[0].message.content});
+            } catch(e) { chat.msgs.push({role: 'assistant', content: "SYSTEM ERROR: API Key invalid or connection failure."}); }
+
+            localStorage.setItem('u_history', JSON.stringify(store.history.slice(0, 100)));
+            renderMsgs(); renderList();
+        }
+
+        init();
+    </script>
+</body>
+</html>
